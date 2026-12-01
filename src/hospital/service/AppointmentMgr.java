@@ -6,31 +6,40 @@ import hospital.model.Patient;
 import hospital.model.PaymentTransaction;
 import hospital.model.TimeSlot;
 
+/**
+ * Coordinates appointment booking, cancellation, rescheduling, and check-in workflows.
+ * Refund policy calculation and notification dispatching are delegated to dedicated classes (SRP).
+ */
 public class AppointmentMgr {
     private int holdDurationMinutes;
-    private int cancellationNoticeHours;
-    private double lateCancellationPercent;
     private String currentSessionId;
     private SlotService slotService;
     private PaymentService paymentService;
     private ApptDB database;
     private AuditLog auditLog;
-    private NotificationChannel[] notificationChannels;
+    private NotificationDispatcher notificationDispatcher;
+    private CancellationPolicy cancellationPolicy;
     private Patient patient;
     private String lastMessage;
     private double lastRefundAmount;
 
     public AppointmentMgr(SlotService slots, PaymentService payments, ApptDB database,
                           AuditLog audit, NotificationChannel[] channels, Patient patient) {
+        this(slots, payments, database, audit, new NotificationDispatcher(channels),
+                new CancellationPolicy(24, 50.0), patient);
+    }
+
+    public AppointmentMgr(SlotService slots, PaymentService payments, ApptDB database,
+                          AuditLog audit, NotificationDispatcher notificationDispatcher,
+                          CancellationPolicy cancellationPolicy, Patient patient) {
         this.holdDurationMinutes = 10;
-        this.cancellationNoticeHours = 24;
-        this.lateCancellationPercent = 50;
         this.currentSessionId = "SESSION-1";
         this.slotService = slots;
         this.paymentService = payments;
         this.database = database;
         this.auditLog = audit;
-        this.notificationChannels = channels;
+        this.notificationDispatcher = notificationDispatcher;
+        this.cancellationPolicy = cancellationPolicy;
         this.patient = patient;
         this.lastMessage = "Ready";
         this.lastRefundAmount = 0;
@@ -82,7 +91,7 @@ public class AppointmentMgr {
         slot.markBooked(appointment.getAppointmentId());
         auditLog.record(patientId, "BOOKING_CONFIRMED", "Appointment",
                 appointment.getAppointmentId(), "SUCCESS");
-        notifyConfirmation(appointment);
+        notificationDispatcher.notifyConfirmation(patient, appointment);
         lastMessage = paymentService.createReceipt(payment.getTransactionId());
         return appointment;
     }
@@ -112,14 +121,13 @@ public class AppointmentMgr {
                 return false;
             }
             int hoursLeft = appointment.hoursUntilStart(elapsedHours);
-            double refundPercent = hoursLeft >= cancellationNoticeHours
-                    ? 100.0 : 100.0 - lateCancellationPercent;
+            double refundPercent = cancellationPolicy.calculateRefundPercent(hoursLeft);
             PaymentTransaction payment = paymentService.findTransaction(appointment.getPaymentTransactionId());
             if (payment == null) {
                 lastMessage = "No matching payment transaction.";
                 return false;
             }
-            double refund = payment.calculateRefund(refundPercent);
+            double refund = cancellationPolicy.calculateRefundAmount(payment.getAmount(), hoursLeft);
             if (!paymentService.refund(payment.getTransactionId(), refund)) {
                 lastMessage = "Refund simulation failed; booking unchanged.";
                 return false;
@@ -130,7 +138,7 @@ public class AppointmentMgr {
             lastMessage = "Cancelled. " + refundPercent + "% simulated refund = PKR " + refund;
             auditLog.record(patient.getUserId(), "APPOINTMENT_CANCELLED", "Appointment",
                     appointmentId, "SUCCESS");
-            notifyCancellation(appointment);
+            notificationDispatcher.notifyCancellation(patient, appointment);
             return true;
         } else if (action.equalsIgnoreCase("reschedule")) {
             TimeSlot replacement = slotService.findSlot(newSlotId);
@@ -143,7 +151,7 @@ public class AppointmentMgr {
             lastMessage = "Rescheduled to " + replacement.getStartAt() + " (deposit transferred).";
             auditLog.record(patient.getUserId(), "APPOINTMENT_RESCHEDULED", "Appointment",
                     appointmentId, "SUCCESS");
-            notifyConfirmation(appointment);
+            notificationDispatcher.notifyConfirmation(patient, appointment);
             return true;
         }
         lastMessage = "Unknown action.";
@@ -162,28 +170,10 @@ public class AppointmentMgr {
         return true;
     }
 
-    private void notifyConfirmation(Appointment appointment) {
-        for (int i = 0; i < notificationChannels.length; i++) {
-            NotificationChannel channel = notificationChannels[i];
-            String destination = channel.getChannelName().equals("SMS") ? patient.getPhone() : patient.getEmail();
-            channel.send(destination, "Appointment confirmed", channel.formatConfirmation(appointment));
-        }
-    }
-
-    private void notifyCancellation(Appointment appointment) {
-        for (int i = 0; i < notificationChannels.length; i++) {
-            NotificationChannel channel = notificationChannels[i];
-            String destination = channel.getChannelName().equals("SMS") ? patient.getPhone() : patient.getEmail();
-            channel.send(destination, "Appointment cancelled", channel.formatCancellation(appointment));
-        }
-    }
-
     public int getHoldDurationMinutes() { return holdDurationMinutes; }
     public void setHoldDurationMinutes(int value) { holdDurationMinutes = value; }
-    public int getCancellationNoticeHours() { return cancellationNoticeHours; }
-    public void setCancellationNoticeHours(int value) { cancellationNoticeHours = value; }
-    public double getLateCancellationPercent() { return lateCancellationPercent; }
-    public void setLateCancellationPercent(double value) { lateCancellationPercent = value; }
+    public CancellationPolicy getCancellationPolicy() { return cancellationPolicy; }
+    public NotificationDispatcher getNotificationDispatcher() { return notificationDispatcher; }
     public String getCurrentSessionId() { return currentSessionId; }
     public void setCurrentSessionId(String value) { currentSessionId = value; }
     public String getLastMessage() { return lastMessage; }
