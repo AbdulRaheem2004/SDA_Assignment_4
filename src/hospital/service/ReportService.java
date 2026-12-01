@@ -8,10 +8,10 @@ public class ReportService {
     private String reportTimezone;
     private int cacheDurationSeconds;
     private int maxRows;
-    private ApptDB database;
+    private AppointmentRepository database;
     private Doctor[] doctors;
 
-    public ReportService(ApptDB database, Doctor[] doctors) {
+    public ReportService(AppointmentRepository database, Doctor[] doctors) {
         this.reportFormat = "TEXT";
         this.reportTimezone = "Asia/Karachi";
         this.cacheDurationSeconds = 0;

@@ -1,6 +1,6 @@
 package hospital.model;
 
-import hospital.service.AuditLog;
+import hospital.service.AuditLogger;
 import hospital.service.ReportService;
 
 public class HospitalAdministrator extends User {
@@ -21,7 +21,7 @@ public class HospitalAdministrator extends User {
         return reports.generateUtilizationReport();
     }
 
-    public String reviewAuditLog(AuditLog log, String filter) {
+    public String reviewAuditLog(AuditLogger log, String filter) {
         return log.query(filter);
     }
 

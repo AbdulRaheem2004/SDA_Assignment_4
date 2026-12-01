@@ -2,7 +2,7 @@ package hospital.service;
 
 import hospital.model.Appointment;
 
-public class ApptDB {
+public class ApptDB implements AppointmentRepository {
     private String dataSourceRef;
     private String databaseName;
     private int queryTimeoutMs;

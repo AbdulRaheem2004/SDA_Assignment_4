@@ -1,6 +1,6 @@
 package hospital.service;
 
-public class AuditLog {
+public class AuditLog implements AuditLogger {
     private String logId;
     private String actorId;
     private String action;

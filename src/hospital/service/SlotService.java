@@ -3,7 +3,7 @@ package hospital.service;
 import hospital.model.Doctor;
 import hospital.model.TimeSlot;
 
-public class SlotService {
+public class SlotService implements SlotRepository {
     private String timezone;
     private int standardSlotMinutes;
     private int defaultHoldMinutes;

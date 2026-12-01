@@ -2,7 +2,7 @@ package hospital.service;
 
 import hospital.model.PaymentTransaction;
 
-public class PaymentService {
+public class PaymentService implements PaymentProcessor {
     private String gatewayEndpoint;
     private String merchantAccountRef;
     private int timeoutSeconds;

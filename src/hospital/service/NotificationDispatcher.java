@@ -6,7 +6,7 @@ import hospital.model.Patient;
 /**
  * Dispatches appointment confirmation and cancellation messages across channels (SRP).
  */
-public class NotificationDispatcher {
+public class NotificationDispatcher implements NotificationService {
     private NotificationChannel[] channels;
     private String lastDispatchSummary;
 
