@@ -8,9 +8,14 @@ import hospital.model.User;
 import hospital.service.ApptDB;
 import hospital.service.AppointmentMgr;
 import hospital.service.AuditLog;
+import hospital.service.CancellationPolicy;
 import hospital.service.EmailNotification;
+import hospital.service.InAppNotification;
 import hospital.service.NotificationChannel;
+import hospital.service.NotificationDispatcher;
+import hospital.service.PatientDirectory;
 import hospital.service.PaymentService;
+import hospital.service.ReportService;
 import hospital.service.SMSNotification;
 import hospital.service.SlotService;
 
@@ -81,6 +86,23 @@ public class AcceptanceTest {
         User[] people = {patient, doctor};
         check(!people[0].getRolePermissions().equals(people[1].getRolePermissions()), "runtime polymorphism");
         check(audit.getEntryCount() >= 7, "audit entries");
+
+        // Assignment 5 SOLID & validation checks
+        CancellationPolicy policy = new CancellationPolicy(24, 50.0);
+        check(policy.calculateRefundPercent(24) == 100.0, "24h full refund boundary");
+        check(policy.calculateRefundPercent(23) == 50.0, "under 24h half refund boundary");
+        InAppNotification inApp = new InAppNotification("Portal", "v2");
+        check(inApp.resolveRecipient(patient).equals("PN1"), "InAppNotification polymorphic recipient");
+        NotificationDispatcher dispatcher = new NotificationDispatcher(new NotificationChannel[] {inApp});
+        dispatcher.notifyConfirmation(patient, third);
+        check(dispatcher.getLastDispatchSummary().contains("InApp->PN1"), "OCP dispatcher without modification");
+        PatientDirectory dir = new PatientDirectory(new Patient[] {patient}, 5);
+        check(!dir.addPatient(patient), "duplicate patient rejected");
+        check(manager.bookAppointment("P01", "S1", "   ", "approve", 24) == null, "empty complaint rejected");
+        check(manager.bookAppointment("P01", "S1", "Fever", "approve", 0) == null, "zero hours rejected");
+        ReportService reportService = new ReportService(database, doctors);
+        check(reportService.generateUtilizationReport().contains("Appointments active:"), "ReportService via DIP");
+
         System.out.println("PASS: " + checks + " acceptance checks");
     }
 }
