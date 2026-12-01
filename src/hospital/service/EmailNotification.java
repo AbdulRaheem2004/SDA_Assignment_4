@@ -1,6 +1,7 @@
 package hospital.service;
 
 import hospital.model.Appointment;
+import hospital.model.Patient;
 
 public class EmailNotification extends NotificationChannel implements NotificationSender {
     private String senderAddress;
@@ -14,6 +15,11 @@ public class EmailNotification extends NotificationChannel implements Notificati
         this.replyToAddress = replyToAddress;
         this.confirmationTemplateId = "booking-v1";
         this.deliveryTrackingEnabled = false;
+    }
+
+    @Override
+    public String resolveRecipient(Patient patient) {
+        return patient != null ? patient.getEmail() : "";
     }
 
     @Override

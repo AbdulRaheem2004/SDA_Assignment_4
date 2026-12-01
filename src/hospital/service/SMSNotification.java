@@ -1,6 +1,7 @@
 package hospital.service;
 
 import hospital.model.Appointment;
+import hospital.model.Patient;
 
 public class SMSNotification extends NotificationChannel implements NotificationSender {
     private String senderId;
@@ -12,6 +13,11 @@ public class SMSNotification extends NotificationChannel implements Notification
         this.senderId = senderId;
         this.regionPrefix = regionPrefix;
         this.maxCharacters = 160;
+    }
+
+    @Override
+    public String resolveRecipient(Patient patient) {
+        return patient != null ? patient.getPhone() : "";
     }
 
     @Override

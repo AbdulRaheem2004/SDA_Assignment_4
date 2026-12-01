@@ -21,8 +21,7 @@ public class NotificationDispatcher implements NotificationService {
         for (int i = 0; i < channels.length; i++) {
             NotificationChannel channel = channels[i];
             if (channel != null && channel.isEnabled()) {
-                String destination = channel.getChannelName().equals("SMS")
-                        ? patient.getPhone() : patient.getEmail();
+                String destination = channel.resolveRecipient(patient);
                 boolean sent = channel.send(destination, "Appointment confirmed",
                         channel.formatConfirmation(appointment));
                 if (sent) {
@@ -39,8 +38,7 @@ public class NotificationDispatcher implements NotificationService {
         for (int i = 0; i < channels.length; i++) {
             NotificationChannel channel = channels[i];
             if (channel != null && channel.isEnabled()) {
-                String destination = channel.getChannelName().equals("SMS")
-                        ? patient.getPhone() : patient.getEmail();
+                String destination = channel.resolveRecipient(patient);
                 boolean sent = channel.send(destination, "Appointment cancelled",
                         channel.formatCancellation(appointment));
                 if (sent) {

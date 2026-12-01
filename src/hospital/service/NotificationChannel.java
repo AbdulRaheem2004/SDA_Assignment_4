@@ -1,6 +1,7 @@
 package hospital.service;
 
 import hospital.model.Appointment;
+import hospital.model.Patient;
 
 public abstract class NotificationChannel {
     private String channelName;
@@ -17,6 +18,7 @@ public abstract class NotificationChannel {
         this.templateVersion = "1";
     }
 
+    public abstract String resolveRecipient(Patient patient);
     public abstract boolean send(String recipient, String subject, String body);
     public abstract String formatConfirmation(Appointment appointment);
     public abstract String formatCancellation(Appointment appointment);
