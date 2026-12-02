@@ -1,73 +1,116 @@
 # Hospital Appointment System
 
-**Software Design and Analysis - Assignment 4**  
+**Software Design and Analysis (SDA) — Assignment 5**  
 **Student:** Abdul Raheem  
-**Registration:** 23P-0591  
-**Program:** BS (CS 9A), FAST NUCES Peshawar, Fall 2026
+**Registration Number:** 23P-0591  
+**Program:** BS (CS 9A), FAST NUCES Peshawar, Fall 2026  
 
-This project implements the class design from Assignment 3 as a plain Java console program. It demonstrates UC-02 Search Doctor Availability, UC-01 Book Appointment, UC-04 Cancel or Reschedule Appointment, UC-05 Check-In Patient, UC-03 Manage Doctor Schedule, and UC-08 Reports.
+## Overview
 
-## Video Demonstration & Final Report
+This project continues the **Hospital Appointment System** from Assignments 1–4. In Assignment 5, the service layer is refactored using **SOLID principles (SRP, OCP, DIP)** and the console menu is replaced with a **5-screen Java Swing desktop GUI** using only standard JDK classes and zero external dependencies.
 
-- **Final Submission Report (PDF):** [Assignment_4_Hospital_Appointment_System_Abdul_Raheem.pdf](https://github.com/AbdulRaheem2004/SDA_Assignment_4/releases/download/v1.0.0/Assignment_4_Hospital_Appointment_System_Abdul_Raheem.pdf)
-- **Primary Video Demonstration (Google Drive):** [Google Drive Stream & View](https://drive.google.com/file/d/1oWC6GNInkGhFYLvaxk5HT6du9IndgF3Y/view?usp=sharing)
-- **Direct Video Demonstration (GitHub Release MP4):** [Download Hospital_Appointment_System_Eclipse_Demo.mp4](https://github.com/AbdulRaheem2004/SDA_Assignment_4/releases/download/v1.0.0/Hospital_Appointment_System_Eclipse_Demo.mp4)
-- **GitHub Release & Video Notes:** [v1.0.0 Release Page](https://github.com/AbdulRaheem2004/SDA_Assignment_4/releases/tag/v1.0.0)
-- **Demonstration Details:** Genuine 3-minute screen recording of the application running live in Eclipse IDE on Windows with lite background music, visually demonstrating project structure, UC-02 doctor availability search, UC-01 booking and simulated payment, UC-04 cancellation under the 24-hour refund policy, and source inspection of core OOP concepts.
+## Video Demonstration
 
-## Classes
+- **Google Drive Demo Video (1080p, 1m 48s):** [Watch Demo.mp4 on Google Drive](https://drive.google.com/file/d/19SPvtpKD45bzkohAk9H-ZmP4YUFl_54i/view?usp=sharing)
 
-| Package | Classes |
-| --- | --- |
-| `hospital.model` | `User` (abstract), `Patient`, `Doctor`, `ClinicReceptionist`, `HospitalAdministrator`, `Appointment`, `TimeSlot`, `PaymentTransaction` |
-| `hospital.service` | `AppointmentMgr`, `SlotService`, `ApptDB`, `PaymentService`, `AuditLog`, `NotificationChannel` (abstract), `SMSNotification`, `EmailNotification`, `ReportService`, `NotificationSender` (interface) |
-| `hospital.main` | `BookingUI`, `Main` |
+## Key Features
 
-All 18 classes in Assignment 3's final list are present; `NotificationSender` and `Main` are added for Assignment 4. Each Java file has the same name as its class/interface.
+- **UC-02 Search Doctor Availability:** Filter doctors and open slots by specialty, clinic location, and date in a `JTable`.
+- **UC-01 Book Appointment & UC-07 Payment Simulation:** Select a slot, enter patient & chief complaint details, simulate deposit authorization (`approve` / `decline`), generate a QR pass token, and dispatch multi-channel notifications.
+- **UC-04 Cancel or Reschedule Appointment:** Cancel confirmed bookings under the **24-hour notice policy** (`>= 24h` = 100% refund; `< 24h` = 50% refund) or reschedule to another open slot with the same doctor.
+- **UC-05 Receptionist QR Check-In:** Validate QR pass tokens and update appointment status to `CHECKED_IN`.
+- **UC-03 Manage Doctor Schedule:** Update doctor weekly consultation hours and blackout dates.
+- **UC-08 Utilization Report & Audit Log:** View active/cancelled appointment metrics, doctor workload, and audit trail entries.
+- **Input Validation:** Meaningful `JOptionPane` error dialogs for empty fields, invalid numeric inputs, missing selections, and rule violations.
 
-## Run in Eclipse with JDK
+## SOLID Refactoring Summary
 
-1. Install a JDK and Eclipse IDE for Java Developers.
-2. In Eclipse, choose **File > Import > General > Existing Projects into Workspace**.
-3. Select this repository's root directory and import `SDA_Assignment_4_Hospital_Appointment_System`.
-4. Select `src/hospital/main/Main.java`, then **Run As > Java Application**.
-5. Type a menu number in the Eclipse Console. You can filter specialty `Cardiology`, location `Peshawar`, and date `2026-11-25`, then book slot `S01`.
+1. **SRP (Single Responsibility Principle):** Extracted 24-hour refund math into `CancellationPolicy` and notification routing into `NotificationDispatcher`, keeping `AppointmentMgr` focused on workflow coordination and `hospital.ui` free of business logic.
+2. **OCP (Open/Closed Principle):** Added abstract `resolveRecipient(Patient)` to `NotificationChannel`, eliminating `"SMS"` type-branching in `NotificationDispatcher`. Added `InAppNotification` without modifying `NotificationDispatcher` or `AppointmentMgr`.
+3. **DIP (Dependency Inversion Principle):** Introduced `AppointmentRepository`, `SlotRepository`, `PaymentProcessor`, `AuditLogger`, `NotificationService`, and `PatientRepository`. `AppointmentMgr`, `ReportService`, and `HospitalAdministrator` receive dependencies via constructor injection assembled in `Main.java`.
 
-No framework, third-party library, server, or API key is required. The standard JDK `Scanner` class reads console input. Classes are divided into `model`, `service`, and `main` packages.
+## Package Structure & Classes
 
-## Demo menu
+```text
+src/
+└── hospital/
+    ├── main/
+    │   └── Main.java                     # Composition root, sample seed data, Swing launcher
+    ├── model/
+    │   ├── User.java                     # Abstract base user (auth, contact, abstract permissions)
+    │   ├── Patient.java                  # Patient domain model
+    │   ├── Doctor.java                   # Doctor specialty, location, fee, schedule
+    │   ├── ClinicReceptionist.java       # Receptionist QR check-in role
+    │   ├── HospitalAdministrator.java    # Admin reporting & audit review role
+    │   ├── Appointment.java              # Appointment lifecycle, QR token, deposit state
+    │   ├── TimeSlot.java                 # Consultation slot state (OPEN, HELD, BOOKED)
+    │   └── PaymentTransaction.java       # Simulated deposit & refund record
+    ├── service/
+    │   ├── AppointmentRepository.java    # DIP persistence interface
+    │   ├── SlotRepository.java           # DIP slot/doctor lookup interface
+    │   ├── PaymentProcessor.java         # DIP payment interface
+    │   ├── AuditLogger.java              # DIP audit logging interface
+    │   ├── NotificationService.java      # DIP notification dispatch interface
+    │   ├── PatientRepository.java        # DIP patient directory interface
+    │   ├── AppointmentMgr.java           # Core booking/cancel/reschedule/check-in coordinator
+    │   ├── CancellationPolicy.java       # SRP 24-hour refund policy calculator
+    │   ├── NotificationDispatcher.java   # SRP/OCP polymorphic notification dispatcher
+    │   ├── ApptDB.java                   # Array-backed AppointmentRepository
+    │   ├── SlotService.java              # Array-backed SlotRepository
+    │   ├── PaymentService.java           # Simulated PaymentProcessor
+    │   ├── AuditLog.java                 # Array-backed AuditLogger
+    │   ├── PatientDirectory.java         # Array-backed PatientRepository
+    │   ├── ReportService.java            # Clinic utilization & workload metrics
+    │   ├── NotificationChannel.java      # Abstract notification channel
+    │   ├── NotificationSender.java       # Send capability interface
+    │   ├── SMSNotification.java          # Simulated SMS channel
+    │   ├── EmailNotification.java        # Simulated Email channel
+    │   └── InAppNotification.java        # Simulated In-App channel (OCP extension)
+    └── ui/
+        ├── UITheme.java                  # Hospital color palette, fonts & styling helpers
+        ├── HospitalAppFrame.java         # Main JFrame with JMenuBar & 5-tab JTabbedPane
+        ├── DashboardPanel.java           # Screen 1: Home / Dashboard
+        ├── DoctorSearchPanel.java        # Screen 2: Doctor Search (UC-02)
+        ├── BookAppointmentPanel.java     # Screen 3: Book Appointment (UC-01)
+        ├── ManageAppointmentsPanel.java  # Screen 4: Manage Appointments (UC-04)
+        └── AdminCheckInPanel.java        # Screen 5: QR Check-In, Schedule & Reports
+```
 
-| Number | Operation | Assignment 1 use case |
-| --- | --- | --- |
-| 1 | Search doctor availability | UC-02 |
-| 2 | Book appointment and simulate deposit | UC-01 |
-| 3 | View appointments | Supports UC-01 and UC-04 |
-| 4 | Cancel appointment and simulate refund | UC-04 |
-| 5 | Reschedule an appointment | UC-04 |
-| 6 | Check in using QR token | UC-05 |
-| 7 | Manage doctor's weekly schedule | UC-03 |
-| 8 | View utilization and audit entries | UC-08 |
-| 0 | Exit | - |
+## JDK Requirements & Running the Application
 
-Booking uses a fixed in-memory patient `P01`, doctor/slot arrays, a 10-minute **logical** hold, and the `approve`/`decline` payment test inputs. Enter an **estimated number of hours until the appointment** when booking and **elapsed hours since booking** when cancelling; these integers demonstrate the 24-hour cancellation notice rule. A full simulated refund applies for 24 hours or more remaining, otherwise a 50% refund. The real clock does not advance the hold. Email/SMS messages and QR passes print to the console; they are not delivered or machine-scanned. Records disappear after the process exits.
+- **JDK:** Standard Java Development Kit **JDK 17 or JDK 21** (verified on OpenJDK 21.0.12.1 LTS). No external libraries required.
 
-## Optional command-line verification
-
-From the repository root using a JDK:
+### Compile and Run from Command Line
 
 ```bash
-javac -d build src/hospital/model/*.java src/hospital/service/*.java src/hospital/main/*.java
+javac -d build src/hospital/model/*.java src/hospital/service/*.java src/hospital/ui/*.java src/hospital/main/*.java
 java -cp build hospital.main.Main
+```
+
+### Run Acceptance Tests
+
+```bash
 javac -cp build -d build tests/hospital/tests/AcceptanceTest.java
 java -cp build hospital.tests.AcceptanceTest
 ```
 
-## Design changes from Assignment 3
+### Open and Run in Eclipse IDE
 
-- Added `NotificationSender` interface and `Main` entry point to satisfy Assignment 4; the original 18 class names remain.
-- Replaced Date/DateTime, collection, and Decimal signatures with lecture-level `String`, `int`, arrays, and `double`.
-- `ApptDB` is a fixed-capacity in-memory array, not a real database; `PaymentService`, SMS and email are deterministic console simulations.
-- Appointment-time calculations use input elapsed hours, and temporary slot holds are logical, not wall-clock timed, because timers, persistence and external services are outside the permitted material.
-- QR check-in uses a generated text token instead of a physical QR scanner.
+1. Open **Eclipse IDE for Java Developers**.
+2. Select **File > Import > General > Existing Projects into Workspace**.
+3. Browse to the repository root directory (`SDA_Assignment_4`) and click **Finish**.
+4. Right-click `src/hospital/main/Main.java` and choose **Run As > Java Application**.
 
-This project is a teaching demo, not a production hospital or payment system.
+## GUI Screenshots
+
+### 1. Home / Dashboard
+![Dashboard](docs/screenshots/01_dashboard.png)
+
+### 2. Doctor Availability Search (UC-02)
+![Doctor Search](docs/screenshots/02_doctor_search.png)
+
+### 3. Appointment Booking Confirmation (UC-01)
+![Booking Confirmation](docs/screenshots/04_booking_success.png)
+
+### 4. Appointment Cancellation & 24h Refund Policy (UC-04)
+![Cancellation Confirmation](docs/screenshots/06_cancel_success.png)
