@@ -1,13 +1,7 @@
 package hospital.ui;
 
 import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
 import javax.swing.JTabbedPane;
 import hospital.model.ClinicReceptionist;
 import hospital.model.HospitalAdministrator;
@@ -39,8 +33,6 @@ public class HospitalAppFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        setJMenuBar(createAppMenuBar());
-
         tabbedPane = new JTabbedPane();
         tabbedPane.setFont(UITheme.FONT_BOLD);
 
@@ -58,57 +50,6 @@ public class HospitalAppFrame extends JFrame {
         tabbedPane.addTab("5. Check-In & Admin", adminCheckInPanel);
 
         add(tabbedPane, BorderLayout.CENTER);
-    }
-
-    private JMenuBar createAppMenuBar() {
-        JMenuBar menuBar = new JMenuBar();
-
-        JMenu fileMenu = new JMenu("File");
-        JMenuItem refreshItem = new JMenuItem("Refresh All Data");
-        JMenuItem exitItem = new JMenuItem("Exit");
-        refreshItem.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) { refreshAllTabs(); }
-        });
-        exitItem.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) { dispose(); }
-        });
-        fileMenu.add(refreshItem);
-        fileMenu.add(exitItem);
-
-        JMenu navMenu = new JMenu("Screens");
-        String[] tabNames = {
-            "1. Dashboard", "2. Doctor Search", "3. Book Appointment",
-            "4. Manage Appointments", "5. Check-In & Admin"
-        };
-        for (int i = 0; i < tabNames.length; i++) {
-            final int index = i;
-            JMenuItem item = new JMenuItem(tabNames[i]);
-            item.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) { switchToTab(index); }
-            });
-            navMenu.add(item);
-        }
-
-        JMenu helpMenu = new JMenu("Help");
-        JMenuItem aboutItem = new JMenuItem("About");
-        aboutItem.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                JOptionPane.showMessageDialog(HospitalAppFrame.this,
-                        "Hospital Appointment System\nSDA Assignment 5 — SOLID Refactoring & Java Swing GUI\n"
-                                + "Student: Abdul Raheem (23P-0591) | BS (CS 9A)",
-                        "About", JOptionPane.INFORMATION_MESSAGE);
-            }
-        });
-        helpMenu.add(aboutItem);
-
-        menuBar.add(fileMenu);
-        menuBar.add(navMenu);
-        menuBar.add(helpMenu);
-        return menuBar;
     }
 
     public void switchToTab(int index) {
