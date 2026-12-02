@@ -87,7 +87,9 @@ javac -d build src/hospital/model/*.java src/hospital/service/*.java src/hospita
 java -cp build hospital.main.Main
 ```
 
-### Run Acceptance Tests
+### Run Acceptance Tests (GitHub Repository Only)
+
+The automated acceptance suite (`tests/hospital/tests/AcceptanceTest.java`) is maintained in the GitHub repository (excluded from the clean submission ZIP):
 
 ```bash
 javac -cp build -d build tests/hospital/tests/AcceptanceTest.java
