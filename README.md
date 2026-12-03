@@ -27,7 +27,7 @@ This project continues the **Hospital Appointment System** from Assignments 1–
 
 1. **SRP (Single Responsibility Principle):** Extracted 24-hour refund math into `CancellationPolicy` and notification routing into `NotificationDispatcher`, keeping `AppointmentMgr` focused on workflow coordination and `hospital.ui` free of business logic.
 2. **OCP (Open/Closed Principle):** Added abstract `resolveRecipient(Patient)` to `NotificationChannel`, eliminating `"SMS"` type-branching in `NotificationDispatcher`. Added `InAppNotification` without modifying `NotificationDispatcher` or `AppointmentMgr`.
-3. **DIP (Dependency Inversion Principle):** Introduced `AppointmentRepository`, `SlotRepository`, `PaymentProcessor`, `AuditLogger`, `NotificationService`, and `PatientRepository`. `AppointmentMgr`, `ReportService`, and `HospitalAdministrator` receive dependencies via constructor injection assembled in `Main.java`.
+3. **DIP (Dependency Inversion Principle):** Added six service interfaces for repositories, payment, audit, notifications, and patient lookup. `AppointmentMgr` receives its service abstractions through constructor injection; `ReportService` receives `AppointmentRepository` through its constructor, with implementations assembled in `Main.java`. `HospitalAdministrator` accepts `ReportService` and `AuditLogger` as method parameters.
 
 ## Package Structure & Classes
 
