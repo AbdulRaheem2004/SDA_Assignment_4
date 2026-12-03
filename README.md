@@ -68,7 +68,7 @@ src/
     │   └── InAppNotification.java        # Simulated In-App channel (OCP extension)
     └── ui/
         ├── UITheme.java                  # Hospital color palette, fonts & styling helpers
-        ├── HospitalAppFrame.java         # Main JFrame with JMenuBar & 5-tab JTabbedPane
+        ├── HospitalAppFrame.java         # Main JFrame hosting the 5-tab JTabbedPane
         ├── DashboardPanel.java           # Screen 1: Home / Dashboard
         ├── DoctorSearchPanel.java        # Screen 2: Doctor Search (UC-02)
         ├── BookAppointmentPanel.java     # Screen 3: Book Appointment (UC-01)
@@ -106,13 +106,13 @@ java -cp build hospital.tests.AcceptanceTest
 ## GUI Screenshots
 
 ### 1. Home / Dashboard
-![Dashboard](docs/screenshots/01_dashboard.png)
+![Dashboard](https://raw.githubusercontent.com/AbdulRaheem2004/SDA_Assignment_4/main/docs/screenshots/01_dashboard.png)
 
 ### 2. Doctor Availability Search (UC-02)
-![Doctor Search](docs/screenshots/02_doctor_search.png)
+![Doctor Search](https://raw.githubusercontent.com/AbdulRaheem2004/SDA_Assignment_4/main/docs/screenshots/02_doctor_search.png)
 
 ### 3. Appointment Booking Confirmation (UC-01)
-![Booking Confirmation](docs/screenshots/04_booking_success.png)
+![Booking Confirmation](https://raw.githubusercontent.com/AbdulRaheem2004/SDA_Assignment_4/main/docs/screenshots/04_booking_success.png)
 
 ### 4. Appointment Cancellation & 24h Refund Policy (UC-04)
-![Cancellation Confirmation](docs/screenshots/06_cancel_success.png)
+![Cancellation Confirmation](https://raw.githubusercontent.com/AbdulRaheem2004/SDA_Assignment_4/main/docs/screenshots/06_cancel_success.png)
